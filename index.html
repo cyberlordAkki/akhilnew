@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Happy New Year 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;color:#fff;overflow:hidden;font:18px/1.4 Mukta,sans-serif;text-align:center}
+iframe,#fx{position:fixed;inset:0;width:100%;height:100%;border:0}iframe{transition:opacity 1s}#fx{pointer-events:none}
+header,#ui{position:fixed;left:0;right:0;pointer-events:none;text-shadow:0 2px 10px #000,0 0 3px #000;padding:0 14px}
+header{top:14px}h1{margin:0;font:clamp(40px,9vw,84px)/1.15 'Great Vibes',cursive;color:#ffd978;text-shadow:0 0 24px #ff7a2f}
+#wishline{font-size:clamp(20px,4.5vw,30px);font-weight:600;min-height:3em;max-width:720px;margin:0 auto;transition:opacity .5s}
+#ui{bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}#ui>*{pointer-events:auto}#line{margin:0}
+button,input{font:inherit;color:#fff;background:#0004;border:1px solid #ffd978aa;border-radius:30px;padding:8px 22px}button{cursor:pointer}input{width:min(300px,75vw);text-align:center}[hidden]{display:none!important}
+#chap{font-size:14px;letter-spacing:3px;color:#ffd978}h1{font-size:clamp(34px,8vw,72px)}
+#intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:20px;background:radial-gradient(#1b0f3acc,#02010af2);transition:opacity 1s}
+#intro ol{list-style:none;padding:0;margin:0;line-height:2}
+</style></head><body>
+<iframe id="stage" src="galaxy.html" title="scene"></iframe><canvas id="fx"></canvas>
+<div id="intro"><h1 id="jt">A Journey Into 2027</h1><ol><li>🌌 Universe awakens</li><li>🌸 A new life begins</li><li>🏮 Release your wishes</li><li>🎆 Celebrate</li><li>🌷 A garden of happiness and love</li></ol><button id="begin">Begin the journey</button></div>
+<header><div id="chap"></div><h1 id="title"></h1><div id="count"></div><div id="wishline" aria-live="polite"></div></header>
+<div id="ui"><p id="line"></p><input id="wish" maxlength="30" placeholder="Write your wish" hidden><div><button id="more">✨ Another wish</button> <button id="next"></button></div></div>
+<audio id="au" loop></audio>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const R=new T.WebGLRenderer({canvas:fx,alpha:true,antialias:true}),sc=new T.Scene(),cam=new T.PerspectiveCamera(55,1,1,400);cam.position.z=60;
+R.setPixelRatio(Math.min(devicePixelRatio,2));sc.add(new T.AmbientLight(0xffffff,1.4));const sun=new T.DirectionalLight(0xffe0b0,2);sun.position.set(1,2,3);sc.add(sun);
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}size();onresize=size;
+const rnd=(a,b)=>a+Math.random()*(b-a),halfW=()=>34*cam.aspect;
+// glowing particles: fireworks, rocket trails and fire
+const N=14000,pos=new Float32Array(N*3),col=new Float32Array(N*4),sz=new Float32Array(N),P=Array.from({length:N},()=>({l:0}));let head=0;
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('c',new T.BufferAttribute(col,4));geo.setAttribute('s',new T.BufferAttribute(sz,1));
+const pts=new T.Points(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+vertexShader:'attribute vec4 c;attribute float s;varying vec4 v;void main(){v=c;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=s*300./-m.z;gl_Position=projectionMatrix*m;}',
+fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(mix(v.rgb,vec3(1.),pow(a,4.)),v.a*a*a*1.6);}'}));
+pts.frustumCulled=false;sc.add(pts);
+function spark(x,y,z,dx,dy,dz,c,s,life,g,trail){Object.assign(P[head=(head+1)%N],{x,y,z,dx,dy,dz,c,s,l:life,max:life,g,trail})}
+function explode(x,y,z){const B=S[i].fire?1.7:1;const h=Math.random(),ring=Math.random()<.25;const c1=new T.Color().setHSL(h,1,.6),c2=new T.Color().setHSL((h+.15)%1,1,.7);
+for(let k=0;k<320*B;k++){const a=rnd(0,6.283),u=ring?0:rnd(-1,1),r=Math.sqrt(1-u*u),v=(k%3?rnd(17,20):rnd(8,11))*B;spark(x,y,z,Math.cos(a)*r*v,(ring?Math.sin(a):u)*v,Math.sin(a)*r*v*(ring?.3:1),k%3?c1:c2,1.3*B,rnd(1.3,2.2)*B,7,k%4==0)}}
+const rockets=[],gold=new T.Color('#ffc766');
+function launch(x=rnd(-.7,.7)*halfW(),y=rnd(4,22)){rockets.push({x,y:-32,z:rnd(-20,6),to:y})}
+// rose petals
+const pg=new T.PlaneGeometry(1.1,1.4,6,6),a=pg.attributes.position;
+for(let k=0;k<a.count;k++){const x=a.getX(k),y=a.getY(k),w=.35+.65*Math.sin((y/1.4+.5)*2.5);a.setXYZ(k,x*w,y,x*x*.9+y*y*.2)}pg.computeVertexNormals();
+const petals=new T.InstancedMesh(pg,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.6}),130),d=new T.Object3D(),
+F=Array.from({length:130},(_,k)=>{petals.setColorAt(k,new T.Color(['#d90b3c','#ff4f7b','#ff9db5','#ffb21c'][k%4]));return{x:rnd(-60,60),y:rnd(-35,45),z:rnd(-25,25),v:rnd(2,5),p:rnd(0,6)}});sc.add(petals);
+const hs=new T.Shape();hs.moveTo(0,-.8);hs.bezierCurveTo(-1.5,.2,-.7,1.3,0,.5);hs.bezierCurveTo(.7,1.3,1.5,.2,0,-.8);
+const hearts=new T.InstancedMesh(new T.ShapeGeometry(hs),new T.MeshStandardMaterial({color:0xff2e63,emissive:0x550015,side:T.DoubleSide}),45);hearts.frustumCulled=petals.frustumCulled=false;sc.add(hearts);
+// paper sky lanterns
+const prof=[[1.5,0],[2.3,1.2],[2.8,3],[2.7,4.6],[2,5.8],[.1,6.3]].map(p=>new T.Vector2(...p)),lg=new T.LatheGeometry(prof,40),lanterns=[];
+const glowC=document.createElement('canvas');glowC.width=glowC.height=128;{const g=glowC.getContext('2d'),m=g.createRadialGradient(64,64,0,64,64,64);m.addColorStop(0,'#ffdc8cff');m.addColorStop(.3,'#ff8a2a88');m.addColorStop(1,'#ff6a0000');g.fillStyle=m;g.fillRect(0,0,128,128)}
+const glow=new T.SpriteMaterial({map:new T.CanvasTexture(glowC),blending:T.AdditiveBlending,depthWrite:false});
+function paper(text){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),m=g.createLinearGradient(0,0,0,512);m.addColorStop(0,'#a8280c');m.addColorStop(.5,'#ff8a1f');m.addColorStop(1,'#fff0a8');g.fillStyle=m;g.fillRect(0,0,1024,512);
+for(let k=0;k<5000;k++){g.fillStyle=`rgba(${k%2?'255,255,220':'90,20,0'},.07)`;g.fillRect(rnd(0,1024),rnd(0,512),rnd(2,14),2)}g.fillStyle='#7a200055';for(let x=0;x<1024;x+=128)g.fillRect(x,0,4,512);
+g.fillStyle='#4a0d00';g.textAlign='center';g.font='600 46px Mukta';for(const x of[256,768])g.fillText(text,x,270,400);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+const plain=paper('✿ 2027 ✿');
+function lantern(text,x=rnd(-1,1)*halfW(),y=rnd(-55,-34),z=rnd(-45,-10),s=1){const g=new T.Group(),m=new T.MeshBasicMaterial({map:text?paper(text):plain,side:T.DoubleSide,transparent:true,opacity:.95}),body=new T.Mesh(lg,m),
+ring=new T.Mesh(new T.TorusGeometry(1.5,.12,8,40),new T.MeshStandardMaterial({color:0x4a2205})),light=new T.Sprite(glow),halo=new T.Sprite(glow);ring.rotation.x=1.571;light.scale.set(3.5,4.5,1);light.position.y=.5;halo.scale.set(15,15,1);halo.position.y=2.5;
+g.add(body,ring,light,halo);g.position.set(x,y,z);g.scale.setScalar(s);g.userData={light,p:rnd(0,6),v:rnd(2.5,4),keep:!text};sc.add(g);lanterns.push(g)}
+const W={g:['Happy New Year! May 2027 be kind to you and everyone you love.','New year, new chances. May every one of them find you.','May your home stay full of peace and laughter.'],
+t:['May you grow this year, and stay rooted in what matters.','Good health to you, today and all year.','May your hard work finally bloom.'],
+l:['May your biggest wish come true this year.','May your worries float away and your hopes rise higher.','May success find you, and may you stay humble and happy.'],
+c:['Cheers to you! May 2027 be your brightest year yet.','May every day bring one good reason to celebrate.','Dream big. This is your year.'],
+f:['Thank you for being in my life. You make it better.','May you always feel loved, wherever you are.','Stay happy, stay healthy, stay close.']};
+const S=[{src:'galaxy.html',song:1,w:'g',title:'Universe awakens',text:'A new year begins. Drag the galaxy around',btn:'Let life begin'},
+{src:'sakura.html',song:2,w:'t',title:'Sakura blooms',text:'Sit back and watch the tree grow',btn:'Release your wishes'},
+{src:'galaxy.html',song:3,w:'l',title:'Release your wishes',text:'Tap anywhere to release lanterns, or write your own wish',btn:'Celebrate',input:1,tap:1},
+{src:'galaxy.html',song:1,w:'c',title:'Celebrate',text:'Tap the sky for big crackers',btn:'Enter the garden',tap:1,fire:1},
+{src:'garden/index.html',song:3,w:'f',title:'Happiness and love',text:'Tap for hearts and petals',btn:'Travel again',tap:1,love:1}];
+let i=0,n=0,auto=1,busy;
+function say(t){wishline.style.opacity=0;setTimeout(()=>{wishline.textContent=t;wishline.style.opacity=1},250)}
+function burstHearts(){for(let k=0;k<60;k++){const p=F[(hn++)%F.length];p.x=rnd(-.8,.8)*halfW();p.y=rnd(30,60)}}
+let hn=0;
+function bless(x,y){const s=S[i];say(W[s.w][n++%3]);if(i==2){for(let k=0;k<5;k++)lantern('',(x??0)+rnd(-9,9),(y??-20)+rnd(-6,3),rnd(-8,10))}else if(s.love){burstHearts();for(let k=0;k<3;k++)explodeHeart(x??rnd(-20,20),y??rnd(0,15))}else{launch(x,y);if(s.fire){launch();launch()}}}
+function explodeHeart(x,y){const c=new T.Color().setHSL(rnd(.92,1),1,.62);for(let k=0;k<110;k++){const a=k/110*6.283,v=rnd(.5,.62);spark(x,y,0,16*Math.sin(a)**3*v,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v,0,c,1.4,rnd(1.4,1.9),1)}}
+function go(k){i=k;busy=0;const s=S[k];line.textContent=s.text;chap.textContent='CHAPTER '+(k+1)+' OF 5';title.textContent=s.title;next.textContent=s.btn;wish.hidden=!s.input;fx.style.pointerEvents=s.tap?'auto':'none';say(W[s.w][0]);n=1;
+if(s.src&&stage.getAttribute('src')!==s.src){stage.style.opacity=0;setTimeout(()=>stage.src=s.src,600)}
+if(s.song){au.src=`music${s.song}.mp3`;au.play().catch(()=>{})}
+while(lanterns.length)sc.remove(lanterns.pop());for(let j=0;j<(k==2?7:0);j++)lantern('',undefined,rnd(-35,25))}
+next.onclick=()=>{if(S[i].input&&wish.value.trim()){if(busy)return;busy=1;const t=wish.value.trim()||'Stay happy';lantern(t,0,-20,18,1.3);bless();wish.value='';say('May this wish come true: '+t);next.textContent='Now the crackers';busy=0;S[2].input=0}else go((i+1)%S.length)};
+more.onclick=()=>bless();
+const at=e=>{const h=2*Math.tan(.48)*60;return[(e.clientX/innerWidth-.5)*h*cam.aspect,(.5-e.clientY/innerHeight)*h]};
+fx.onclick=e=>bless(...at(e));
+const who=new URLSearchParams(location.search).get('to');if(who)jt.textContent=who.slice(0,20)+', a journey into 2027';
+addEventListener('pointerdown',()=>au.paused&&au.play().catch(()=>{}));
+stage.onload=()=>{stage.style.opacity=1;
+try{const doc=stage.contentDocument,c=doc.createElement('style');c.textContent='#hud,#hint{display:none}';doc.head.append(c);doc.addEventListener('pointerdown',()=>au.paused&&au.play().catch(()=>{}))}catch(e){}};
+const end=new Date(2027,0,1);let rang=Date.now()>=end;
+setInterval(()=>{const s=(end-Date.now())/1000|0;count.textContent=s>0?[s/3600,s/60%60,s%60].map(v=>String(v|0).padStart(2,'0')).join(':')+' to go':'🎉 2027 is here';if(s<=0&&!rang){rang=true;for(let k=0;k<30;k++)setTimeout(launch,k*200)}},1000);
+let last=performance.now();
+R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+if((auto-=dt)<0){auto=i==3?.6:4;if(i==0||i==3)launch()}
+for(let k=rockets.length;k--;){const r=rockets[k];r.y+=38*dt;spark(r.x+rnd(-.2,.2),r.y,r.z,0,-3,0,gold,1,.5,3);if(r.y>=r.to){explode(r.x,r.y,r.z);rockets.splice(k,1)}}
+if(S[i].fire)for(let k=0;k<14;k++)spark(rnd(-1,1)*halfW(),rnd(-33,-30),rnd(-3,6),rnd(-1,1),rnd(5,12),0,new T.Color().setHSL(rnd(.02,.11),1,.5),rnd(2,5),rnd(.5,1.1),-4);
+for(let k=0;k<N;k++){const p=P[k];if(p.l<=0){col[k*4+3]=0;sz[k]=0;continue}p.l-=dt;const f=Math.pow(.25,dt);p.dx*=f;p.dz*=f;p.dy=p.dy*f-p.g*dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.z+=p.dz*dt;
+if(p.trail&&Math.random()<.25)spark(p.x,p.y,p.z,0,0,0,p.c,.7,.45,2);const q=Math.max(0,p.l/p.max);pos.set([p.x,p.y,p.z],k*3);col.set([p.c.r,p.c.g,p.c.b,q],k*4);sz[k]=p.s*(.4+q*.6)}
+for(const k in geo.attributes)geo.attributes[k].needsUpdate=true;
+petals.count=S[i].love?130:i<2?35:0;hearts.count=S[i].love?45:0;
+F.forEach((p,k)=>{p.y-=p.v*dt;if(p.y<-36){p.y=40;p.x=rnd(-1,1)*halfW()}d.position.set(p.x+Math.sin(t+p.p)*2,p.y,p.z);d.rotation.set(t*.8+p.p,t*.6+p.p,Math.sin(t+p.p));d.updateMatrix();petals.setMatrixAt(k,d.matrix);if(k<45){d.position.x=-d.position.x;d.rotation.set(0,Math.sin(t*2+p.p),Math.sin(t+p.p)*.3);d.scale.setScalar(1.3);d.updateMatrix();hearts.setMatrixAt(k,d.matrix);d.scale.setScalar(1)}});petals.instanceMatrix.needsUpdate=hearts.instanceMatrix.needsUpdate=true;
+for(const l of lanterns){const u=l.userData;l.position.y+=u.v*dt*(u.keep?1.6:1.3);l.position.x+=Math.sin(t*.5+u.p)*dt;if(!u.keep)l.position.z-=3*dt;else if(l.position.y>42)l.position.y=-45;l.rotation.y+=dt*.25;l.rotation.z=Math.sin(t+u.p)*.05;u.light.scale.y=4.5+Math.sin(t*13+u.p)*.6}
+R.render(sc,cam)});
+go(0);
+begin.onclick=()=>{intro.style.opacity=0;setTimeout(()=>intro.remove(),1000);au.play().catch(()=>{});launch()};
+</script></body></html>
